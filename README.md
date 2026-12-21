@@ -2,7 +2,7 @@
 
 给 DeepSeek Harness 桌面版增加主题和字体选择。在 **设置 → 外观** 中切换配色，让整个应用使用你喜欢的风格。
 
-**版本：0.1.1 · 已验证：Dsh 0.2.1-rc.5 / Windows x64 · MIT**
+**版本：0.1.3 · 已验证：DSH Desktop 0.3.0-rc.4 / Windows x64 · MIT**
 
 ## 可以做什么
 
@@ -38,10 +38,10 @@
 
 先启动过一次 Dsh 桌面版，让它完成初始化，再通过 **应用 → 退出** 完全退出。
 
-下载 `dsh-theme-studio-0.1.1.tgz` 后，在终端运行以下命令。把示例路径换成安装包的实际位置：
+下载 `dsh-theme-studio-0.1.3.tgz` 后，在终端运行以下命令。把示例路径换成安装包的实际位置：
 
 ```text
-dsh plugin --profile desktop add "C:\Downloads\dsh-theme-studio-0.1.1.tgz" --offline
+dsh plugin --profile desktop add "C:\Downloads\dsh-theme-studio-0.1.3.tgz" --offline
 ```
 
 重新打开 Dsh，在 **设置 → 外观** 中选择主题和字体。
@@ -123,4 +123,4 @@ npm test
 
 ## 兼容性
 
-支持 Dsh `0.2.0-rc.2` 及 `0.2.1` 系列（从 rc.2 起）。已验证 Windows x64 上的 `0.2.1-rc.2`、`0.2.1-rc.5`。同一系列的小更新不会仅因版本号变化被停用；升级到 `0.2.2` 及以上仍需重新验证接口。
+支持 DSH `^0.3.0-rc.4`（`engines.dsh`）。已在 Windows x64 的 DSH Desktop `0.3.0-rc.4` 上验证安装、设置页“外观”入口注册、主题注册与 Dracula 配色实际生效；更早的 `0.2.x` 不在本版本的兼容范围内。

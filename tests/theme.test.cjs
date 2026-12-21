@@ -105,6 +105,7 @@ test('host uses the actual webServer service and serves all bundled font files',
   vm.runInNewContext(source+'\napply(ctx,{});',{z,readFileSync:fs.readFileSync,...fonts,...palettes,URL,ctx});
   assert.equal(routes.size,8,'font routes must activate with the public webServer service');
   for(const route of routes.values()) {
+    assert.equal(route.auth,'anonymous','font routes must stay readable by the stylesheet request');
     let status,headers,body;const res={writeHead:(code,value)=>{status=code;headers=value;},end:value=>body=value};
     route.handler({method:'GET'},res);assert.equal(status,200);assert.equal(headers['Content-Type'],'font/woff2');assert.equal(body.toString('ascii',0,4),'wOF2');assert.equal(headers['Content-Length'],body.length);
     route.handler({method:'HEAD'},res);assert.equal(status,200);assert.equal(body,undefined);

@@ -177,23 +177,6 @@ function FontPicker({label,value,disabled,onChange}) {
       ...FONTS.map(font=>h('button',{key:font.id,type:'button',role:'option','aria-selected':value===font.id,className:'ts-font-option',style:{fontFamily:font.family || 'system-ui'},
         onClick:()=>{onChange(font.id);close(true);}},h('span',null,font.name),value===font.id?h(CheckIcon):h('span',{className:'ts-font-check-space'})))));
 }
-// Dsh 0.2's settings rows have a fixed icon map with a gear fallback. Mark
-// only our row for a CSS palette mask; retain React's SVG and remove the
-// marker on unload. No application files or other settings rows are changed.
-function appearanceNavIcon() {
-  const mark = () => {
-    for (const button of document.querySelectorAll('[data-shortcut-modal="settings"] nav button')) {
-      if (button.querySelector('span')?.textContent==='外观') button.setAttribute('data-dsh-appearance-nav','');
-    }
-  };
-  const observer = new MutationObserver(mark);
-  observer.observe(document.body,{childList:true,subtree:true});
-  mark();
-  return () => {
-    observer.disconnect();
-    for (const button of document.querySelectorAll('[data-dsh-appearance-nav]')) button.removeAttribute('data-dsh-appearance-nav');
-  };
-}
 function ThemePage({controller,embedded=false}) {
   const state = React.useSyncExternalStore(controller.subscribe,controller.getSnapshot,controller.getSnapshot);
   const active = CHOICES.find(t => t.id === state.theme);
@@ -243,7 +226,7 @@ function apply(ctx) {
     if (style.textContent.startsWith('/*dsh-theme-studio:bootstrap*/')) style.remove();
   }
   ctx.effect(() => () => controller.dispose());
-  ctx.effect(appearanceNavIcon);
+  ctx.slots.inject('settings.section.icon', () => ctx.slots.register({name:'settings.section.icon',id:'dsh-appearance'}, ({size=16}) => h(PaletteIcon,{size})));
   ctx.slots.inject('settings.section', () => ctx.slots.register({name:'settings.section',id:'dsh-appearance',order:1,label:'外观',inject:()=>({controller,embedded:true})},ThemePage));
 }
 module.exports = {apply,inject,ThemeController};
