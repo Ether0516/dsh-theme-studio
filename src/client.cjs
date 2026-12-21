@@ -210,23 +210,59 @@ function ThemePage({controller,embedded=false}) {
 }
 
 const inject = ['theme','slots','configForms'];
+function warnThemeDegraded(error) {
+  try { console.warn('[dsh-theme-studio] 当前 DSH 版本接口不兼容，相关外观能力已降级：', error); } catch {}
+}
 function apply(ctx) {
+  let controller;
+  try {
+    controller = new ThemeController(ctx);
+  } catch (error) {
+    warnThemeDegraded(error);
+    return;
+  }
   ctx.effect(() => {
-    const style = document.createElement('style');
-    style.dataset.plugin = ENTRY_ID;
-    style.textContent = STUDIO_CSS;
-    document.head.appendChild(style);
-    return () => style.remove();
+    if (typeof document === 'undefined') return () => {};
+    try {
+      const style = document.createElement('style');
+      style.dataset.plugin = ENTRY_ID;
+      style.textContent = STUDIO_CSS;
+      document.head.appendChild(style);
+      return () => style.remove();
+    } catch (error) { warnThemeDegraded(error); return () => {}; }
   });
-  const controller = new ThemeController(ctx);
   // First-paint CSS is temporary. Once the official ThemePresenter has applied
   // our registry tokens, remove the owned bootstrap so native restore/unload
   // cannot inherit stale palette or radius declarations.
-  for (const style of document.querySelectorAll('style')) {
-    if (style.textContent.startsWith('/*dsh-theme-studio:bootstrap*/')) style.remove();
-  }
+  try {
+    for (const style of document.querySelectorAll('style')) {
+      if (style.textContent.startsWith('/*dsh-theme-studio:bootstrap*/')) style.remove();
+    }
+  } catch (error) { warnThemeDegraded(error); }
   ctx.effect(() => () => controller.dispose());
-  ctx.slots.inject('settings.section.icon', () => ctx.slots.register({name:'settings.section.icon',id:'dsh-appearance'}, ({size=16}) => h(PaletteIcon,{size})));
-  ctx.slots.inject('settings.section', () => ctx.slots.register({name:'settings.section',id:'dsh-appearance',order:1,label:'外观',inject:()=>({controller,embedded:true})},ThemePage));
+  if (!ctx.slots || typeof ctx.slots.inject !== 'function' || typeof ctx.slots.register !== 'function') return;
+  const register = (options, view) => {
+    try {
+      const dispose = ctx.slots.register(options, view);
+      return typeof dispose === 'function' ? dispose : () => {};
+    } catch (error) { warnThemeDegraded(error); return () => {}; }
+  };
+  let component = ThemePage;
+  try {
+    if (React.Component) {
+      component = class ThemePageBoundary extends React.Component {
+        constructor(props) { super(props); this.state = { failed: false }; }
+        static getDerivedStateFromError() { return { failed: true }; }
+        componentDidCatch(error) { warnThemeDegraded(error); }
+        render() { return this.state.failed ? null : h(ThemePage, this.props); }
+      };
+    }
+  } catch (error) { warnThemeDegraded(error); }
+  try {
+    ctx.slots.inject('settings.section.icon', () => register({name:'settings.section.icon',id:'dsh-appearance'}, ({size=16}) => h(PaletteIcon,{size})));
+  } catch (error) { warnThemeDegraded(error); }
+  try {
+    ctx.slots.inject('settings.section', () => register({name:'settings.section',id:'dsh-appearance',order:1,label:'外观',inject:()=>({controller,embedded:true})}, component));
+  } catch (error) { warnThemeDegraded(error); }
 }
 module.exports = {apply,inject,ThemeController};

@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.4 — 2026-12-21
+
+- 改为宽兼容：移除 `engines.dsh` 与 `peerDependencies` 中的 `@deepseek-ai/dsh` 版本门禁，DSH 更新后不再仅因版本号变化被拦截。
+- Host 增加 WebServer、Settings 与注入回调的能力检查；客户端外观页增加渲染错误边界，并在主题/配置表单服务不可用时温和停用，不阻断 DSH 其他界面。
+
 ## 0.1.3 — 2026-12-21
 
 - 适配 DSH 0.3.0-rc.4：声明 `engines.dsh: "^0.3.0-rc.4"` 并更新 `peerDependencies` 兼容范围。

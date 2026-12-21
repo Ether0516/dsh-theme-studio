@@ -2,7 +2,7 @@
 
 给 DeepSeek Harness 桌面版增加主题和字体选择。在 **设置 → 外观** 中切换配色，让整个应用使用你喜欢的风格。
 
-**版本：0.1.3 · 已验证：DSH Desktop 0.3.0-rc.4 / Windows x64 · MIT**
+**版本：0.1.4 · 宽版本兼容（不设 DSH 版本门禁） · 已在 DSH Desktop 0.3.0-rc.4 / Windows x64 验证 · MIT**
 
 ## 可以做什么
 
@@ -38,10 +38,10 @@
 
 先启动过一次 Dsh 桌面版，让它完成初始化，再通过 **应用 → 退出** 完全退出。
 
-下载 `dsh-theme-studio-0.1.3.tgz` 后，在终端运行以下命令。把示例路径换成安装包的实际位置：
+下载 `dsh-theme-studio-0.1.4.tgz` 后，在终端运行以下命令。把示例路径换成安装包的实际位置：
 
 ```text
-dsh plugin --profile desktop add "C:\Downloads\dsh-theme-studio-0.1.3.tgz" --offline
+dsh plugin --profile desktop add "C:\Downloads\dsh-theme-studio-0.1.4.tgz" --offline
 ```
 
 重新打开 Dsh，在 **设置 → 外观** 中选择主题和字体。
@@ -123,4 +123,4 @@ npm test
 
 ## 兼容性
 
-支持 DSH `^0.3.0-rc.4`（`engines.dsh`）。已在 Windows x64 的 DSH Desktop `0.3.0-rc.4` 上验证安装、设置页“外观”入口注册、主题注册与 Dracula 配色实际生效；更早的 `0.2.x` 不在本版本的兼容范围内。
+采用宽版本兼容策略：不声明 `engines.dsh`，也不在 DSH 相关 peer 依赖中设置版本上限，因此 DSH 更新后不会再仅因版本号变化被拦截。已在 Windows x64 的 DSH Desktop `0.3.0-rc.4` 上验证安装、设置页“外观”入口注册、主题注册与 Dracula 配色实际生效。Host 与客户端会在使用 WebServer、主题、配置表单、插槽前检查能力，并用 React 错误边界隔离外观页渲染；未来接口变化时外观功能会温和停用，不应阻断 DSH 其他界面。更早的 `0.2.x` 未重新验证；DSH 若改变插件接口仍可能需要少量适配。
